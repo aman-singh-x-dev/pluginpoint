@@ -1,6 +1,18 @@
 import { SignOutButton } from "../SignOutButton";
 import { Logo } from "./Logo";
 import { useState, useEffect } from "react";
+import {
+  BoltIcon,
+  MapIcon,
+  ChartIcon,
+  WalletIcon,
+  InfoIcon,
+  UserIcon,
+  SunIcon,
+  MoonIcon,
+  MenuIcon,
+  CloseIcon,
+} from "./Icons";
 
 interface NavigationProps {
   currentPage: string;
@@ -34,197 +46,124 @@ export function Navigation({ currentPage, setCurrentPage, userRole }: Navigation
   };
 
   const navItems = [
-    { id: "home",      label: "Home",          icon: "⚡" },
-    { id: "map",       label: "Find Stations", icon: "🗺️" },
-    { id: "dashboard", label: "Dashboard",     icon: "📊" },
-    { id: "pricing",   label: "Pricing",       icon: "💰" },
-    { id: "about",     label: "About",         icon: "ℹ️" },
+    { id: "home",      label: "Home",          Icon: BoltIcon },
+    { id: "map",       label: "Find Stations", Icon: MapIcon },
+    { id: "dashboard", label: "Dashboard",     Icon: ChartIcon },
+    { id: "pricing",   label: "Pricing",       Icon: WalletIcon },
+    { id: "about",     label: "About",         Icon: InfoIcon },
   ];
 
-  const roleConfig: Record<string, { label: string; bg: string; dot: string }> = {
-    user:  { label: "EV Driver",      bg: "rgba(5,196,107,0.12)",  dot: "#05c46b" },
-    owner: { label: "Station Owner",  bg: "rgba(29,106,245,0.12)", dot: "#1d6af5" },
-    admin: { label: "Administrator",  bg: "rgba(239,68,68,0.12)",  dot: "#ef4444" },
+  const roleConfig: Record<string, { label: string; badgeClass: string; dotClass: string }> = {
+    user:  { label: "EV Driver",     badgeClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", dotClass: "bg-emerald-400" },
+    owner: { label: "Station Owner", badgeClass: "bg-sky-500/10 text-sky-400 border-sky-500/20",             dotClass: "bg-sky-400" },
+    admin: { label: "Admin",         badgeClass: "bg-rose-500/10 text-rose-400 border-rose-500/20",          dotClass: "bg-rose-400" },
   };
 
   return (
     <header
-      className="sticky top-0 z-50 transition-all duration-300"
-      style={{
-        background: scrolled
-          ? "rgba(4,8,16,0.88)"
-          : "rgba(4,8,16,0.70)",
-        backdropFilter: "blur(24px)",
-        WebkitBackdropFilter: "blur(24px)",
-        borderBottom: scrolled
-          ? "1px solid rgba(29,106,245,0.18)"
-          : "1px solid rgba(255,255,255,0.06)",
-        boxShadow: scrolled ? "0 4px 32px rgba(0,0,0,0.40)" : "none",
-      }}
+      className={`sticky top-0 z-50 transition-colors duration-200 border-b backdrop-blur-xl ${
+        scrolled
+          ? "bg-slate-950/92 border-white/10 shadow-sm"
+          : "bg-slate-950/80 border-white/5"
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-
-          {/* Logo */}
           <button
             onClick={() => setCurrentPage("home")}
             className="flex items-center gap-2.5 group"
-            style={{ transition: "opacity 0.2s" }}
           >
-            <Logo size="md" className="group-hover:scale-105 transition-transform duration-200" />
-            <div className="hidden sm:block">
-              <div
-                className="text-white font-black text-base leading-none"
-                style={{ fontFamily: "Sora, sans-serif", letterSpacing: "-0.02em" }}
-              >
+            <Logo size="md" />
+            <div className="hidden sm:block text-left">
+              <div className="text-white font-bold text-base leading-none tracking-tight">
                 PlugInPoint
               </div>
               <div className="flex items-center gap-1.5 mt-1">
                 <span className="live-dot" style={{ width: 6, height: 6 }} />
-                <span className="text-white/35 text-xs" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                  Live
-                </span>
+                <span className="text-slate-400 text-[11px]">EV Charging</span>
               </div>
             </div>
           </button>
 
-          {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const active = currentPage === item.id;
+            {navItems.map(({ id, label, Icon }) => {
+              const active = currentPage === id;
               return (
                 <button
-                  key={item.id}
-                  onClick={() => setCurrentPage(item.id)}
-                  className="relative px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200"
-                  style={{
-                    fontFamily: "DM Sans, sans-serif",
-                    color: active ? "white" : "rgba(255,255,255,0.55)",
-                    background: active
-                      ? "linear-gradient(135deg, #1d6af5, #05c46b)"
-                      : "transparent",
-                    boxShadow: active ? "0 4px 14px rgba(29,106,245,0.30)" : "none",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!active) {
-                      (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.85)";
-                      (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.06)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!active) {
-                      (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.55)";
-                      (e.currentTarget as HTMLButtonElement).style.background = "transparent";
-                    }
-                  }}
+                  key={id}
+                  onClick={() => setCurrentPage(id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-emerald-600 text-white"
+                      : "text-slate-300 hover:text-white hover:bg-white/5"
+                  }`}
                 >
-                  <span className="mr-1.5">{item.icon}</span>
-                  {item.label}
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Right controls */}
           <div className="flex items-center gap-2">
-            {/* Role badge */}
             {userRole && roleConfig[userRole] && (
-              <div
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full"
-                style={{
-                  background: roleConfig[userRole].bg,
-                  border: `1px solid ${roleConfig[userRole].dot}30`,
-                }}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full pulse-dot"
-                  style={{ background: roleConfig[userRole].dot }}
-                />
-                <span
-                  className="text-xs font-semibold"
-                  style={{
-                    color: roleConfig[userRole].dot,
-                    fontFamily: "DM Sans, sans-serif",
-                  }}
-                >
-                  {roleConfig[userRole].label}
-                </span>
+              <div className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${roleConfig[userRole].badgeClass}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${roleConfig[userRole].dotClass}`} />
+                <span>{roleConfig[userRole].label}</span>
               </div>
             )}
 
-            {/* Profile */}
             <button
               onClick={() => setCurrentPage("profile")}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-base transition-all"
-              style={{
-                background: currentPage === "profile"
-                  ? "linear-gradient(135deg, #1d6af5, #05c46b)"
-                  : "rgba(255,255,255,0.07)",
-                border: "1px solid rgba(255,255,255,0.09)",
-                color: "white",
-              }}
+              aria-label="Profile"
               title="Profile"
+              className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${
+                currentPage === "profile"
+                  ? "bg-emerald-600 border-emerald-500 text-white"
+                  : "bg-white/5 border-white/10 text-slate-300 hover:text-white hover:bg-white/10"
+              }`}
             >
-              👤
+              <UserIcon className="w-4 h-4" />
             </button>
 
-            {/* Dark mode */}
             <button
               onClick={toggleDark}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-base transition-all"
-              style={{
-                background: "rgba(255,255,255,0.07)",
-                border: "1px solid rgba(255,255,255,0.09)",
-                color: "white",
-              }}
+              aria-label="Toggle theme"
               title="Toggle theme"
+              className="w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              {isDark ? "☀️" : "🌙"}
+              {isDark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
             </button>
 
             <SignOutButton />
 
-            {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold transition-all"
-              style={{
-                background: mobileOpen
-                  ? "rgba(29,106,245,0.25)"
-                  : "rgba(255,255,255,0.07)",
-                border: "1px solid rgba(255,255,255,0.09)",
-              }}
+              aria-label="Toggle menu"
+              className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 transition-colors"
             >
-              {mobileOpen ? "✕" : "☰"}
+              {mobileOpen ? <CloseIcon className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile nav */}
         {mobileOpen && (
-          <nav
-            className="md:hidden pb-4 pt-3 animate-slide-up"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
-          >
+          <nav className="md:hidden pb-4 pt-3 border-t border-white/10 animate-slide-up">
             <div className="grid grid-cols-3 gap-2">
-              {navItems.map((item) => {
-                const active = currentPage === item.id;
+              {navItems.map(({ id, label, Icon }) => {
+                const active = currentPage === id;
                 return (
                   <button
-                    key={item.id}
-                    onClick={() => { setCurrentPage(item.id); setMobileOpen(false); }}
-                    className="flex flex-col items-center gap-1.5 p-3 rounded-2xl text-xs font-semibold transition-all"
-                    style={{
-                      fontFamily: "DM Sans, sans-serif",
-                      background: active
-                        ? "linear-gradient(135deg, #1d6af5, #05c46b)"
-                        : "rgba(255,255,255,0.05)",
-                      color: active ? "white" : "rgba(255,255,255,0.50)",
-                      border: active ? "none" : "1px solid rgba(255,255,255,0.07)",
-                    }}
+                    key={id}
+                    onClick={() => { setCurrentPage(id); setMobileOpen(false); }}
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium border transition-colors ${
+                      active
+                        ? "bg-emerald-600 border-emerald-500 text-white"
+                        : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+                    }`}
                   >
-                    <span className="text-xl">{item.icon}</span>
-                    {item.label}
+                    <Icon className="w-4 h-4" />
+                    <span>{label}</span>
                   </button>
                 );
               })}

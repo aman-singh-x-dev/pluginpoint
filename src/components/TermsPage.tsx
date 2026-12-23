@@ -1,3 +1,5 @@
+import { ArrowRightIcon, ShieldIcon } from "./Icons";
+
 interface TermsPageProps {
   setCurrentPage: (page: string) => void;
 }
@@ -92,76 +94,68 @@ The date of the latest revision will always be indicated at the bottom of this p
     title: "12. Contact Us",
     content: `If you have questions about these Terms, please contact us:
 
-📧 Email: support@pluginpoint.in
-🌐 Platform: pluginpoint.in
-📍 Address: Nagpur, Maharashtra, India`,
+Email: support@pluginpoint.in
+Platform: pluginpoint.in
+Address: Nagpur, Maharashtra, India`,
   },
 ];
 
 export function TermsPage({ setCurrentPage }: TermsPageProps) {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="bg-slate-950 border-b border-slate-800 py-14">
+        <div className="max-w-3xl mx-auto px-4">
           <button
             onClick={() => setCurrentPage("home")}
-            className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium mb-6 flex items-center gap-1.5"
+            className="text-emerald-400 hover:underline text-sm font-medium mb-6 inline-flex items-center gap-1.5"
           >
-            ← Back to Home
+            Back to Home
           </button>
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-green-500 rounded-xl flex items-center justify-center text-xl">📜</div>
-            <h1 className="text-3xl font-black text-gray-900 dark:text-white">Terms of Service</h1>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold mb-4 ml-3">
+            <ShieldIcon className="w-3.5 h-3.5" />
+            Legal Document
           </div>
-          <p className="text-gray-600 dark:text-gray-400">
-            Please read these Terms carefully before using PlugInPoint.
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">
-            Last updated: January 2025 &nbsp;·&nbsp; Effective: January 2025
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">Terms of Service</h1>
+          <p className="text-sm text-slate-400">
+            Last updated: January 2025 · Effective: January 2025
           </p>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-12">
-
-        {/* Summary box */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 mb-10">
-          <h3 className="font-bold text-blue-900 dark:text-blue-200 mb-2">📋 Summary (Key Points)</h3>
-          <ul className="space-y-1.5 text-sm text-blue-800 dark:text-blue-300">
-            <li>✓ You must be 18+ to use PlugInPoint</li>
-            <li>✓ Bookings are confirmed only after successful payment</li>
-            <li>✓ Refunds are automatic for cancellations before start time</li>
-            <li>✓ Station owners get 5 months free, then ₹200/month for Basic plan</li>
-            <li>✓ Governed by laws of India — disputes in Nagpur courts</li>
-            <li>✓ Contact us at support@pluginpoint.in for any issues</li>
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-6 mb-8">
+          <h3 className="font-semibold text-emerald-900 dark:text-emerald-300 mb-2">Summary (Key Points)</h3>
+          <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+            <li>- You must be 18+ to use PlugInPoint</li>
+            <li>- Bookings are confirmed only after successful payment</li>
+            <li>- Refunds are automatic for cancellations before start time</li>
+            <li>- Station owners get 5 months free, then ₹200/month for Basic plan</li>
+            <li>- Governed by laws of India — disputes in Nagpur courts</li>
+            <li>- Contact us at support@pluginpoint.in for any issues</li>
           </ul>
         </div>
 
-        {/* Sections */}
-        <div className="space-y-8">
+        <div className="space-y-6">
           {sections.map((section, i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
-              <h2 className="text-lg font-black text-gray-900 dark:text-white mb-3">{section.title}</h2>
-              <div className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">
+            <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-2.5">{section.title}</h2>
+              <div className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed whitespace-pre-line">
                 {section.content}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Footer links */}
-        <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 text-sm text-gray-500">
-          <button onClick={() => setCurrentPage("privacy")} className="text-blue-600 dark:text-blue-400 hover:underline">
-            Privacy Policy →
+        <div className="mt-10 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-6 text-sm">
+          <button onClick={() => setCurrentPage("privacy")} className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+            Privacy Policy
+            <ArrowRightIcon className="w-3.5 h-3.5" />
           </button>
-          <a href="mailto:support@pluginpoint.in" className="text-blue-600 dark:text-blue-400 hover:underline">
-            Contact Support →
+          <a href="mailto:support@pluginpoint.in" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+            Contact Support
           </a>
-          <button onClick={() => setCurrentPage("home")} className="text-blue-600 dark:text-blue-400 hover:underline">
-            Back to Home →
+          <button onClick={() => setCurrentPage("home")} className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+            Back to Home
           </button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { StationCard } from "./StationCard";
 import { MapComponent } from "./MapComponent";
 import { toast } from "sonner";
+import { CloseIcon, GridIcon, ListIcon, MapIcon, SearchIcon, SlidersIcon } from "./Icons";
 
 interface MapPageProps {
   setCurrentPage: (page: string) => void;
@@ -32,12 +33,11 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
   const [isCreatingSampleData, setIsCreatingSampleData] = useState(false);
   const [viewMode, setViewMode] = useState<"map" | "list" | "both">("both");
 
-  // Auto get location on mount
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => {} // silent fail
+        () => {}
       );
     }
   }, []);
@@ -94,96 +94,102 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
   ].filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col md:flex-row gap-3 items-start md:items-center">
-
-            {/* Search */}
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-16 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
             <div className="flex-1 relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+              <SearchIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search by station name or location..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                className="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
               />
               {searchTerm && (
-                <button onClick={() => setSearchTerm("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm">✕</button>
-              )}
-            </div>
-
-            {/* Filter toggle */}
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border font-medium text-sm transition-all ${
-                showFilters || activeFiltersCount > 0
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <span>⚙️</span>
-              Filters
-              {activeFiltersCount > 0 && (
-                <span className="w-5 h-5 bg-white text-blue-600 rounded-full text-xs font-bold flex items-center justify-center">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </button>
-
-            {/* Sort */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-            >
-              <option value="rating">Sort: Best Rated</option>
-              {userLocation && <option value="distance">Sort: Nearest</option>}
-              <option value="price">Sort: Cheapest</option>
-              <option value="availability">Sort: Most Available</option>
-            </select>
-
-            {/* View toggle */}
-            <div className="flex rounded-xl border border-gray-300 dark:border-gray-600 overflow-hidden">
-              {(["both", "map", "list"] as const).map((mode) => (
                 <button
-                  key={mode}
-                  onClick={() => setViewMode(mode)}
-                  className={`px-3 py-2.5 text-sm font-medium transition-all ${
-                    viewMode === mode
-                      ? "bg-blue-600 text-white"
-                      : "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
-                  }`}
+                  onClick={() => setSearchTerm("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  {mode === "both" ? "⊞" : mode === "map" ? "🗺️" : "☰"}
+                  <CloseIcon className="w-3.5 h-3.5" />
                 </button>
-              ))}
+              )}
             </div>
 
-            {stations.length === 0 && (
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                onClick={handleCreateSampleData}
-                disabled={isCreatingSampleData}
-                className="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-green-600 text-white rounded-xl text-sm font-bold hover:from-blue-700 hover:to-green-700 disabled:opacity-50 transition-all"
+                onClick={() => setShowFilters(!showFilters)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border font-medium text-sm transition-colors ${
+                  showFilters || activeFiltersCount > 0
+                    ? "bg-emerald-600 text-white border-emerald-600"
+                    : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+                }`}
               >
-                {isCreatingSampleData ? "⟳ Creating..." : "+ Add Sample Data"}
+                <SlidersIcon className="w-4 h-4" />
+                <span>Filters</span>
+                {activeFiltersCount > 0 && (
+                  <span className="w-5 h-5 bg-white text-emerald-700 rounded-full text-xs font-bold flex items-center justify-center">
+                    {activeFiltersCount}
+                  </span>
+                )}
               </button>
-            )}
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 outline-none"
+              >
+                <option value="rating">Sort: Best Rated</option>
+                {userLocation && <option value="distance">Sort: Nearest</option>}
+                <option value="price">Sort: Cheapest</option>
+                <option value="availability">Sort: Most Available</option>
+              </select>
+
+              <div className="flex rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden">
+                {([
+                  { mode: "both", Icon: GridIcon, label: "Split view" },
+                  { mode: "map", Icon: MapIcon, label: "Map view" },
+                  { mode: "list", Icon: ListIcon, label: "List view" },
+                ] as const).map(({ mode, Icon, label }) => (
+                  <button
+                    key={mode}
+                    onClick={() => setViewMode(mode)}
+                    title={label}
+                    aria-label={label}
+                    className={`px-3 py-2 text-sm transition-colors ${
+                      viewMode === mode
+                        ? "bg-emerald-600 text-white"
+                        : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </button>
+                ))}
+              </div>
+
+              {stations.length === 0 && (
+                <button
+                  onClick={handleCreateSampleData}
+                  disabled={isCreatingSampleData}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold disabled:opacity-50 transition-colors"
+                >
+                  {isCreatingSampleData ? "Creating..." : "+ Add Sample Data"}
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Filter panel */}
           {showFilters && (
-            <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 animate-slide-up">
-              <div className="flex flex-wrap gap-3 items-center">
+            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="flex flex-wrap gap-3 items-end">
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 block mb-1">Plug Type</label>
+                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Plug Type</label>
                   <select
                     value={filterPlugType}
                     onChange={(e) => setFilterPlugType(e.target.value)}
-                    className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="all">All Plug Types</option>
                     <option value="Type 1">Type 1</option>
@@ -195,11 +201,11 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 block mb-1">Availability</label>
+                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Availability</label>
                   <select
                     value={filterAvailability}
                     onChange={(e) => setFilterAvailability(e.target.value)}
-                    className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="all">Any Availability</option>
                     <option value="available">Available Now</option>
@@ -208,11 +214,11 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 block mb-1">Price Range</label>
+                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">Price Range</label>
                   <select
                     value={filterMaxPrice}
                     onChange={(e) => setFilterMaxPrice(e.target.value)}
-                    className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="all">Any Price</option>
                     <option value="low">Budget (≤ ₹10/hr)</option>
@@ -228,9 +234,9 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
                       setFilterAvailability("all");
                       setFilterMaxPrice("all");
                     }}
-                    className="mt-4 px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors font-medium"
+                    className="px-3 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors font-medium"
                   >
-                    ✕ Clear All
+                    Clear filters
                   </button>
                 )}
               </div>
@@ -240,24 +246,21 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        {/* Results count */}
         <div className="flex items-center justify-between mb-4">
-          <p className="text-gray-600 dark:text-gray-400 text-sm">
-            <span className="font-bold text-gray-900 dark:text-white">{filtered.length}</span> station{filtered.length !== 1 ? "s" : ""} found
+          <p className="text-slate-600 dark:text-slate-400 text-sm">
+            <span className="font-semibold text-slate-900 dark:text-white">{filtered.length}</span> station{filtered.length !== 1 ? "s" : ""} found
             {userLocation && " near you"}
           </p>
           {userLocation && (
-            <span className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse inline-block" />
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-medium">
+              <span className="live-dot" />
               Location active
             </span>
           )}
         </div>
 
-        {/* Map */}
         {(viewMode === "map" || viewMode === "both") && (
-          <div className="mb-6 animate-fade-in">
+          <div className="mb-6">
             {filtered.length > 0 || stations.length > 0 ? (
               <MapComponent
                 stations={filtered.length > 0 ? filtered : stations}
@@ -265,44 +268,37 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
                 userLocation={userLocation}
               />
             ) : (
-              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg h-96 flex items-center justify-center border border-gray-200 dark:border-gray-700">
-                <div className="text-center">
-                  <div className="text-6xl mb-4 animate-bounce-subtle">🗺️</div>
-                  <p className="text-gray-600 dark:text-gray-300 font-medium">No Stations to Display</p>
-                  <p className="text-sm text-gray-500 mt-1">Add sample data to see the interactive map</p>
+              <div className="bg-white dark:bg-slate-900 rounded-2xl h-80 flex items-center justify-center border border-slate-200 dark:border-slate-800">
+                <div className="text-center px-4">
+                  <MapIcon className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+                  <p className="text-slate-700 dark:text-slate-200 font-semibold text-sm">No stations to display</p>
+                  <p className="text-xs text-slate-500 mt-1">Add sample data to preview stations on the map</p>
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Station grid */}
         {(viewMode === "list" || viewMode === "both") && (
           <div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
               {viewMode === "both" ? "All Stations" : "Station List"}
             </h2>
             {filtered.length > 0 ? (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filtered.map((station, i) => (
-                  <div
+                {filtered.map((station) => (
+                  <StationCard
                     key={station._id}
-                    className="animate-slide-up opacity-0 stagger-child"
-                    style={{ animationDelay: `${i * 0.05}s`, animationFillMode: "forwards" }}
-                  >
-                    <StationCard
-                      station={station}
-                      distance={station.distance}
-                      onBook={() => handleBookStation(station._id)}
-                    />
-                  </div>
+                    station={station}
+                    onBook={() => handleBookStation(station._id)}
+                  />
                 ))}
               </div>
             ) : (
-              <div className="text-center py-16 animate-fade-in">
-                <div className="text-6xl mb-4">🔍</div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No stations found</h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-6">
+              <div className="text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <SearchIcon className="w-9 h-9 text-slate-400 mx-auto mb-3" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">No stations found</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
                   {stations.length === 0
                     ? "Get started by adding sample charging stations."
                     : "Try adjusting your filters or search term."}
@@ -311,7 +307,7 @@ export function MapPage({ setCurrentPage, setSelectedStationId }: MapPageProps) 
                   <button
                     onClick={handleCreateSampleData}
                     disabled={isCreatingSampleData}
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-green-600 text-white rounded-xl font-bold hover:from-blue-700 hover:to-green-700 transition-all"
+                    className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold transition-colors"
                   >
                     {isCreatingSampleData ? "Creating..." : "Add Sample Stations"}
                   </button>

@@ -19,21 +19,22 @@ import { PrivacyPage } from "./components/PrivacyPage";
 import { Footer } from "./components/Footer";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { Logo } from "./components/Logo";
+import { CheckIcon, ShieldIcon } from "./components/Icons";
 
 export default function App() {
   return (
     <ThemeProvider>
-      <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
         <Toaster
           position="top-right"
           toastOptions={{
             style: {
-              background: "#0d1b33",
-              border: "1px solid rgba(29,106,245,0.25)",
-              borderRadius: "14px",
+              background: "#0f172a",
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderRadius: "12px",
               fontSize: "14px",
-              fontWeight: "600",
-              color: "white",
+              fontWeight: "500",
+              color: "#f8fafc",
               fontFamily: "DM Sans, sans-serif",
             },
           }}
@@ -57,17 +58,14 @@ function Content() {
       setCurrentPage(page);
       setPageVisible(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 150);
+    }, 120);
   };
 
   if (loggedInUser === undefined) {
     return (
       <div className="flex flex-col justify-center items-center min-h-screen gap-4 signin-bg">
-        <Logo size="lg" className="animate-bounce-subtle" />
-        <LoadingSpinner size="lg" />
-        <p className="text-white/40 text-sm font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
-          Loading PlugInPoint...
-        </p>
+        <Logo size="lg" />
+        <LoadingSpinner size="lg" label="Loading PlugInPoint..." />
       </div>
     );
   }
@@ -106,120 +104,54 @@ function Content() {
       </Authenticated>
 
       <Unauthenticated>
-        <div className="min-h-screen signin-bg flex flex-col relative overflow-hidden">
-
-          {/* Floating particles */}
-          <div className="particles-container">
-            {["⚡","🔋","🚗","⚡","🌱","⚡","🔌","🚙","⚡","🌿","⚡","🔋"].map((p, i) => (
-              <div
-                key={i}
-                className="particle"
-                style={{
-                  left: `${(i / 12) * 100}%`,
-                  fontSize: `${0.9 + (i % 3) * 0.45}rem`,
-                  animationDuration: `${12 + (i % 5) * 3}s`,
-                  animationDelay: `${i * 0.8}s`,
-                  color: i % 3 === 0 ? "#1d6af5" : i % 3 === 1 ? "#05c46b" : "#f59e0b",
-                }}
-              >
-                {p}
-              </div>
-            ))}
-          </div>
-
-          {/* Radial glow accents */}
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-green-600/08 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Header */}
-          <header className="relative z-10 px-6 pt-6 pb-2 flex justify-between items-center">
-            <div className="flex items-center gap-2.5">
+        <div className="min-h-screen signin-bg flex flex-col">
+          <header className="px-6 py-5 flex justify-between items-center max-w-6xl w-full mx-auto">
+            <div className="flex items-center gap-3">
               <Logo size="md" />
               <div>
-                <span className="text-xl font-black text-white" style={{ fontFamily: "Sora, sans-serif" }}>
-                  PlugInPoint
-                </span>
-                <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="text-lg font-bold text-white tracking-tight">PlugInPoint</span>
+                <div className="flex items-center gap-1.5 text-xs text-slate-400">
                   <span className="live-dot" />
-                  <span className="text-white/40 text-xs" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    Live across India
-                  </span>
+                  <span>EV Charging Network</span>
                 </div>
               </div>
             </div>
-            <div className="hidden sm:flex items-center gap-2">
-              <span className="upi-badge">🇮🇳 Made in India</span>
-              <span className="upi-badge">🔒 Razorpay Secured</span>
+            <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 border border-white/10 bg-white/5 px-3 py-1.5 rounded-full">
+              <ShieldIcon className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Razorpay UPI & Card Checkout</span>
             </div>
           </header>
 
-          {/* Main */}
-          <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
-            <div className="w-full max-w-md">
-
-              {/* Hero text */}
-              <div className="text-center mb-8 animate-slide-up">
-                <div className="flex justify-center mb-5">
-                  <Logo size="lg" className="animate-bounce-subtle" />
+          <main className="flex-1 flex items-center justify-center px-4 py-8">
+            <div className="w-full max-w-4xl grid md:grid-cols-2 gap-10 items-center">
+              <div className="text-left space-y-5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                  <span className="live-dot" />
+                  Real-time slot availability
                 </div>
-                <h1
-                  className="text-4xl sm:text-5xl font-black text-white mb-3 leading-tight"
-                  style={{ fontFamily: "Sora, sans-serif", letterSpacing: "-0.03em" }}
-                >
-                  India's Smartest<br />
-                  <span className="gradient-text">EV Charging</span>
+                <h1 className="text-3xl sm:text-4xl font-bold text-white leading-tight tracking-tight">
+                  Reserve EV charging slots without waiting in line.
                 </h1>
-                <p className="text-white/50 text-base leading-relaxed" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                  Find, book & pay for EV charging stations anywhere in India.
-                  Real-time slots. UPI payments. Instant confirmation.
+                <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+                  Find nearby stations by connector type, reserve exact time windows, and pay via UPI or card with automated refunds on cancellation.
                 </p>
+                <ul className="space-y-2.5 text-sm text-slate-300 pt-1">
+                  {[
+                    "Live station map with Type 2, CCS, and CHAdeMO filters",
+                    "Instant booking confirmation and transparent hourly rates",
+                    "Dedicated portals for Drivers and Station Owners",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <CheckIcon className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Sign in card */}
-              <div
-                className="rounded-3xl p-7 animate-scale-in card-glow"
-                style={{
-                  background: "rgba(13,27,51,0.80)",
-                  backdropFilter: "blur(28px)",
-                  WebkitBackdropFilter: "blur(28px)",
-                  border: "1px solid rgba(29,106,245,0.20)",
-                }}
-              >
+              <div className="rounded-2xl p-6 sm:p-7 bg-slate-900/90 border border-white/10 shadow-2xl">
                 <SignInForm />
               </div>
-
-              {/* Social proof */}
-              <div className="mt-6 flex items-center justify-center gap-6 text-center">
-                {[
-                  { val: "10,000+", label: "EV Drivers" },
-                  { val: "500+",    label: "Stations" },
-                  { val: "15+",     label: "Cities" },
-                ].map((s) => (
-                  <div key={s.label}>
-                    <div
-                      className="text-base font-black gradient-text"
-                      style={{ fontFamily: "Sora, sans-serif" }}
-                    >
-                      {s.val}
-                    </div>
-                    <div className="text-white/35 text-xs" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                      {s.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Legal */}
-              <p className="text-center text-white/25 text-xs mt-5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                By continuing you agree to our{" "}
-                <span className="text-blue-400/70 cursor-pointer hover:text-blue-400 transition-colors">
-                  Terms
-                </span>{" "}
-                &{" "}
-                <span className="text-blue-400/70 cursor-pointer hover:text-blue-400 transition-colors">
-                  Privacy Policy
-                </span>
-              </p>
             </div>
           </main>
         </div>

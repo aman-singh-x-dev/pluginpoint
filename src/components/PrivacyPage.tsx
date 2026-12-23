@@ -1,3 +1,5 @@
+import { ArrowRightIcon, ShieldIcon } from "./Icons";
+
 const EFFECTIVE_DATE = "1 March 2026";
 
 interface PrivacyPageProps {
@@ -61,71 +63,68 @@ const SECTIONS = [
 
 export function PrivacyPage({ setCurrentPage }: PrivacyPageProps) {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      {/* Header */}
-      <section className="relative hero-bg py-16">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-900/90 to-blue-900/90" />
-        <div className="relative max-w-4xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white/80 text-sm font-medium mb-4">
-            🔒 Legal Document
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <section className="bg-slate-950 border-b border-slate-800 py-14">
+        <div className="max-w-3xl mx-auto px-4">
+          <button
+            onClick={() => setCurrentPage("home")}
+            className="text-emerald-400 hover:underline text-sm font-medium mb-6 inline-flex items-center gap-1.5"
+          >
+            Back to Home
+          </button>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold mb-4 ml-3">
+            <ShieldIcon className="w-3.5 h-3.5" />
+            Legal Document
           </div>
-          <h1 className="text-4xl font-black text-white mb-3">Privacy Policy</h1>
-          <p className="text-gray-300">
-            Effective date: <strong className="text-white">{EFFECTIVE_DATE}</strong>
-          </p>
-          <p className="text-gray-400 text-sm mt-2">
-            We are committed to protecting your personal data and your privacy.
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">Privacy Policy</h1>
+          <p className="text-sm text-slate-400">
+            Effective date: <strong className="text-slate-200">{EFFECTIVE_DATE}</strong>
           </p>
         </div>
       </section>
 
-      {/* Body */}
       <section className="py-12">
         <div className="max-w-3xl mx-auto px-4">
-
-          {/* Summary card */}
-          <div className="mb-10 p-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-2xl">
-            <h2 className="font-bold text-green-800 dark:text-green-300 mb-2">Quick Summary</h2>
-            <ul className="space-y-1.5 text-sm text-green-700 dark:text-green-400">
-              <li>✓ We never store your card or UPI details — all payments go through Razorpay</li>
-              <li>✓ We do not sell your data to anyone, ever</li>
-              <li>✓ Your location is used only to show nearby stations and is not stored</li>
-              <li>✓ You can request deletion of your data at any time</li>
-              <li>✓ Governed by the laws of India</li>
+          <div className="mb-8 p-6 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl">
+            <h2 className="font-semibold text-emerald-900 dark:text-emerald-300 mb-2">Quick Summary</h2>
+            <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+              <li>- We never store your card or UPI details — all payments go through Razorpay</li>
+              <li>- We do not sell your data to anyone, ever</li>
+              <li>- Your location is used only to show nearby stations and is not stored</li>
+              <li>- You can request deletion of your data at any time</li>
+              <li>- Governed by the laws of India</li>
             </ul>
           </div>
 
-          {/* Sections */}
-          <div className="space-y-8">
+          <div className="space-y-6">
             {SECTIONS.map((section) => (
               <div
                 key={section.title}
-                className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 shadow-sm"
+                className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800"
               >
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2.5">
                   {section.title}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed whitespace-pre-line">
+                <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed whitespace-pre-line">
                   {section.content}
                 </p>
               </div>
             ))}
           </div>
 
-          {/* Back links */}
-          <div className="mt-10 pt-8 border-t border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-4 justify-between items-center">
+          <div className="mt-10 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-4 justify-between items-center text-sm">
             <button
               onClick={() => setCurrentPage("home")}
-              className="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+              className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
             >
-              ← Back to Home
+              Back to Home
             </button>
             <button
               onClick={() => setCurrentPage("terms")}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
             >
-              View Terms of Service →
+              View Terms of Service
+              <ArrowRightIcon className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

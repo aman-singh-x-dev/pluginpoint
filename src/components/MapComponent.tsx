@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Doc } from '../../convex/_generated/dataModel';
+import { MapPinIcon, RefreshIcon } from './Icons';
 
 interface MapComponentProps {
   stations: Doc<"stations">[];
@@ -9,11 +10,20 @@ interface MapComponentProps {
   userLocation?: { lat: number; lng: number } | null;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getMarkerColor(station: Doc<"stations">) {
   const ratio = station.availableSlots / station.totalSlots;
-  if (ratio === 0) return { bg: '#ef4444', shadow: 'rgba(239,68,68,0.5)', label: 'Full' };
-  if (ratio <= 0.3) return { bg: '#f59e0b', shadow: 'rgba(245,158,11,0.5)', label: 'Busy' };
-  return { bg: '#10b981', shadow: 'rgba(16,185,129,0.5)', label: 'Open' };
+  if (ratio === 0) return { bg: '#dc2626', shadow: 'rgba(220,38,38,0.45)', label: 'Full' };
+  if (ratio <= 0.3) return { bg: '#d97706', shadow: 'rgba(217,119,6,0.45)', label: 'Busy' };
+  return { bg: '#059669', shadow: 'rgba(5,150,105,0.45)', label: 'Open' };
 }
 
 function createCustomIcon(station: Doc<"stations">) {
@@ -23,23 +33,25 @@ function createCustomIcon(station: Doc<"stations">) {
       <div style="position:relative;display:inline-block;">
         <div style="
           background: ${color.bg};
-          width: 36px; height: 36px;
+          width: 34px; height: 34px;
           border-radius: 50% 50% 50% 0;
           transform: rotate(-45deg);
-          border: 3px solid white;
+          border: 2.5px solid white;
           box-shadow: 0 3px 10px ${color.shadow};
           display: flex; align-items: center; justify-content: center;
         ">
-          <span style="transform: rotate(45deg); font-size: 16px; line-height:1;">⚡</span>
+          <svg style="transform: rotate(45deg); width: 15px; height: 15px;" viewBox="0 0 24 24" fill="white">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+          </svg>
         </div>
         <div style="
           position: absolute; bottom: -4px; left: 50%;
           transform: translateX(-50%);
-          background: ${color.bg};
+          background: #0f172a;
           color: white;
           font-size: 9px;
           font-weight: 700;
-          padding: 1px 4px;
+          padding: 1px 5px;
           border-radius: 4px;
           white-space: nowrap;
           box-shadow: 0 1px 3px rgba(0,0,0,0.3);
@@ -47,91 +59,81 @@ function createCustomIcon(station: Doc<"stations">) {
       </div>
     `,
     className: 'ev-marker',
-    iconSize: [36, 46],
-    iconAnchor: [18, 46],
-    popupAnchor: [0, -46],
+    iconSize: [34, 44],
+    iconAnchor: [17, 44],
+    popupAnchor: [0, -44],
   });
 }
 
 function createUserIcon() {
   return L.divIcon({
     html: `
-      <div style="
-        position: relative;
-        width: 20px; height: 20px;
-      ">
+      <div style="position: relative; width: 18px; height: 18px;">
         <div style="
-          width: 20px; height: 20px;
-          background: #3b82f6;
+          width: 18px; height: 18px;
+          background: #2563eb;
           border: 3px solid white;
           border-radius: 50%;
-          box-shadow: 0 2px 8px rgba(59,130,246,0.6);
-        "></div>
-        <div style="
-          position: absolute;
-          top: 50%; left: 50%;
-          transform: translate(-50%, -50%);
-          width: 40px; height: 40px;
-          background: rgba(59,130,246,0.2);
-          border-radius: 50%;
-          animation: none;
+          box-shadow: 0 2px 8px rgba(37,99,235,0.55);
         "></div>
       </div>
     `,
     className: '',
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
+    iconSize: [18, 18],
+    iconAnchor: [9, 9],
   });
 }
 
 function buildPopupHTML(station: Doc<"stations">) {
   const color = getMarkerColor(station);
-  const stars = station.rating
-    ? '★'.repeat(Math.round(station.rating)) + '☆'.repeat(5 - Math.round(station.rating))
-    : '';
+  const name = escapeHtml(station.name);
+  const address = escapeHtml(station.address);
+  const plugTags = station.plugTypes
+    .map(t => `<span style="background:#f1f5f9; color:#334155; font-size:10px; padding:2px 7px; border-radius:6px; font-weight:600;">${escapeHtml(t)}</span>`)
+    .join('');
+
   return `
-    <div style="width:240px; font-family: 'Inter', sans-serif; overflow:hidden;">
-      <div style="background: linear-gradient(135deg, #1e3a5f, #0f2d1f); padding: 12px 14px;">
+    <div style="width:240px; font-family: 'DM Sans', sans-serif; overflow:hidden;">
+      <div style="background: #0f172a; padding: 12px 14px;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-          <h3 style="margin:0; font-size:14px; font-weight:700; color:white; line-height:1.3;">${station.name}</h3>
+          <h3 style="margin:0; font-size:14px; font-weight:700; color:white; line-height:1.3;">${name}</h3>
           <span style="
             background:${color.bg};
             color:white; font-size:10px; font-weight:700;
-            padding: 2px 8px; border-radius:20px; white-space:nowrap; margin-left:8px;
+            padding: 2px 8px; border-radius:99px; white-space:nowrap; margin-left:8px;
           ">${color.label}</span>
         </div>
-        <p style="margin:0; font-size:11px; color:rgba(255,255,255,0.7);">📍 ${station.address}</p>
+        <p style="margin:0; font-size:11px; color:#94a3b8;">${address}</p>
       </div>
       <div style="padding:12px 14px; background:white;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-          <div style="background:#f0fdf4; border-radius:8px; padding:8px; text-align:center;">
-            <div style="font-size:18px; font-weight:800; color:${color.bg};">${station.availableSlots}/${station.totalSlots}</div>
-            <div style="font-size:10px; color:#6b7280;">Slots</div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px; text-align:center;">
+            <div style="font-size:16px; font-weight:700; color:${color.bg};">${station.availableSlots}/${station.totalSlots}</div>
+            <div style="font-size:10px; color:#64748b;">Slots</div>
           </div>
-          <div style="background:#eff6ff; border-radius:8px; padding:8px; text-align:center;">
-            <div style="font-size:18px; font-weight:800; color:#3b82f6;">₹${station.pricePerHour}</div>
-            <div style="font-size:10px; color:#6b7280;">per hour</div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px; text-align:center;">
+            <div style="font-size:16px; font-weight:700; color:#0f172a;">₹${station.pricePerHour}</div>
+            <div style="font-size:10px; color:#64748b;">per hour</div>
           </div>
         </div>
         ${station.rating ? `
-        <div style="margin-bottom:8px;">
-          <span style="color:#f59e0b; font-size:13px;">${stars}</span>
-          <span style="font-size:11px; color:#6b7280; margin-left:4px;">${station.rating.toFixed(1)} (${station.totalReviews || 0} reviews)</span>
+        <div style="margin-bottom:8px; font-size:11px; color:#475569; font-weight:600;">
+          Rating: ${station.rating.toFixed(1)} / 5 (${station.totalReviews || 0} reviews)
         </div>` : ''}
         <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:10px;">
-          ${station.plugTypes.map(t => `<span style="background:#dbeafe; color:#1d4ed8; font-size:10px; padding:2px 8px; border-radius:20px; font-weight:600;">${t}</span>`).join('')}
+          ${plugTags}
         </div>
         <button
-          onclick="window.selectStation('${station._id}')"
+          onclick="window.selectStation('${escapeHtml(station._id)}')"
           ${station.availableSlots === 0 ? 'disabled' : ''}
           style="
             width:100%; padding:8px;
-            background: ${station.availableSlots > 0 ? 'linear-gradient(135deg, #3b82f6, #10b981)' : '#9ca3af'};
+            background: ${station.availableSlots > 0 ? '#059669' : '#94a3b8'};
             color:white; border:none; border-radius:8px;
-            font-size:13px; font-weight:700; cursor:${station.availableSlots > 0 ? 'pointer' : 'not-allowed'};
+            font-size:13px; font-weight:600; cursor:${station.availableSlots > 0 ? 'pointer' : 'not-allowed'};
           "
         >
-          ${station.availableSlots > 0 ? '⚡ Book Now' : '🔴 Fully Booked'}
+          ${station.availableSlots > 0 ? 'Book Slot' : 'Fully Booked'}
         </button>
       </div>
     </div>
@@ -145,21 +147,19 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
   const [isLocating, setIsLocating] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
-  // Init map
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapRef.current, {
       zoomControl: false,
       attributionControl: true,
-    }).setView([20.5937, 78.9629], 5); // India center
+    }).setView([20.5937, 78.9629], 5);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(map);
 
-    // Custom zoom control position
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     mapInstanceRef.current = map;
@@ -173,12 +173,10 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
     };
   }, []);
 
-  // Update station markers
   useEffect(() => {
     if (!mapInstanceRef.current || !mapReady) return;
     const map = mapInstanceRef.current;
 
-    // Remove old markers (keep user marker)
     map.eachLayer((layer) => {
       if (layer instanceof L.Marker && layer !== userMarkerRef.current) {
         map.removeLayer(layer);
@@ -194,7 +192,6 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
       marker.on('click', () => onStationSelect(station));
     });
 
-    // Fit bounds if stations exist
     if (stations.length > 0 && !userLocation) {
       const group = L.featureGroup(
         stations.map((s) => L.marker([s.latitude, s.longitude]))
@@ -208,7 +205,6 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
     };
   }, [stations, mapReady, onStationSelect, userLocation]);
 
-  // Update user location marker
   useEffect(() => {
     if (!mapInstanceRef.current || !mapReady || !userLocation) return;
     const map = mapInstanceRef.current;
@@ -219,7 +215,7 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
       icon: createUserIcon(),
       zIndexOffset: 1000,
     }).addTo(map);
-    userMarker.bindPopup('<div style="font-weight:600; padding:4px 8px;">📍 You are here</div>');
+    userMarker.bindPopup('<div style="font-weight:600; padding:4px 8px;">Your location</div>');
     userMarkerRef.current = userMarker;
     map.setView([userLocation.lat, userLocation.lng], 13, { animate: true });
   }, [userLocation, mapReady]);
@@ -238,7 +234,7 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
             icon: createUserIcon(),
             zIndexOffset: 1000,
           }).addTo(mapInstanceRef.current);
-          userMarker.bindPopup('<div style="font-weight:600; padding:4px 8px;">📍 You are here</div>').openPopup();
+          userMarker.bindPopup('<div style="font-weight:600; padding:4px 8px;">Your location</div>').openPopup();
           userMarkerRef.current = userMarker;
         }
         setIsLocating(false);
@@ -248,34 +244,31 @@ export function MapComponent({ stations, onStationSelect, userLocation }: MapCom
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-gray-200 dark:border-gray-700">
-      {/* Map container */}
+    <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
       <div ref={mapRef} style={{ height: '520px', width: '100%' }} />
 
-      {/* Locate me button */}
       <button
         onClick={handleLocate}
         disabled={isLocating}
-        className="absolute top-4 left-4 z-[1000] flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-gray-700 transition-all font-medium text-sm"
+        className="absolute top-4 left-4 z-[1000] flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl shadow-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors font-medium text-xs"
       >
         {isLocating ? (
-          <><span className="animate-spin">⟳</span> Locating...</>
+          <><RefreshIcon className="w-3.5 h-3.5 animate-spin" /> Locating...</>
         ) : (
-          <><span>📍</span> Use My Location</>
+          <><MapPinIcon className="w-3.5 h-3.5 text-emerald-600" /> Use My Location</>
         )}
       </button>
 
-      {/* Legend */}
-      <div className="absolute bottom-10 left-4 z-[1000] flex flex-col gap-1 bg-white dark:bg-gray-800 rounded-xl p-3 shadow-lg border border-gray-200 dark:border-gray-700">
-        <div className="text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Availability</div>
+      <div className="absolute bottom-10 left-4 z-[1000] flex flex-col gap-1 bg-white dark:bg-slate-900 rounded-xl p-3 shadow-md border border-slate-200 dark:border-slate-700">
+        <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Availability</div>
         {[
-          { color: '#10b981', label: 'Available' },
-          { color: '#f59e0b', label: 'Busy (≤30%)' },
-          { color: '#ef4444', label: 'Full' },
+          { color: '#059669', label: 'Available' },
+          { color: '#d97706', label: 'Busy (≤30%)' },
+          { color: '#dc2626', label: 'Full' },
         ].map((item) => (
           <div key={item.label} className="flex items-center gap-2">
-            <div style={{ background: item.color }} className="w-3 h-3 rounded-full" />
-            <span className="text-xs text-gray-600 dark:text-gray-400">{item.label}</span>
+            <div style={{ background: item.color }} className="w-2.5 h-2.5 rounded-full" />
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">{item.label}</span>
           </div>
         ))}
       </div>
